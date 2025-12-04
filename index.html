@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>카드 선택 데모</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg-gradient-start: #050816;
+      --bg-gradient-end: #111827;
+      --card-bg: #0f172a;
+      --card-border: #1f2937;
+      --card-border-selected: #3b82f6;
+      --card-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --text-strong: #f9fafb;
+      --radius-lg: 18px;
+      --transition-fast: 150ms ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0, #020617 55%);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 960px;
+      background: radial-gradient(circle at top left,
+          rgba(59, 130, 246, 0.12),
+          transparent 60%)
+        ,
+        radial-gradient(circle at bottom right,
+          rgba(236, 72, 153, 0.18),
+          transparent 60%)
+        ,
+        linear-gradient(145deg, #020617, #020617 40%, #030712);
+      border-radius: 24px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 25px 80px rgba(15, 23, 42, 0.9);
+      padding: 28px 28px 24px;
+      backdrop-filter: blur(18px);
+    }
+
+    @media (min-width: 768px) {
+      .app {
+        padding: 32px 36px 28px;
+      }
+    }
+
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 24px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-strong);
+    }
+
+    @media (min-width: 768px) {
+      .title {
+        font-size: 24px;
+      }
+    }
+
+    .pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: radial-gradient(circle at top, rgba(148, 163, 184, 0.25), rgba(15, 23, 42, 0.95));
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18);
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    @media (min-width: 768px) {
+      .subtitle {
+        font-size: 14px;
+      }
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    @media (min-width: 640px) {
+      .cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 16px 16px 18px;
+      border: 1px solid var(--card-border);
+      background: radial-gradient(circle at top,
+          rgba(148, 163, 184, 0.16),
+          rgba(15, 23, 42, 0.96));
+      cursor: pointer;
+      transition:
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        border-color var(--transition-fast),
+        background var(--transition-fast),
+        outline-color var(--transition-fast);
+      box-shadow: 0 12px 35px rgba(15, 23, 42, 0.75);
+      outline: 0 solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card:hover {
+      transform: translateY(-2px) translateZ(0);
+      box-shadow: var(--card-shadow);
+      border-color: rgba(148, 163, 184, 0.8);
+    }
+
+    .card:active {
+      transform: translateY(0px) scale(0.99);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.9);
+    }
+
+    .card.selected {
+      border-color: var(--card-border-selected);
+      box-shadow: 0 18px 45px rgba(37, 99, 235, 0.45);
+      background:
+        linear-gradient(145deg,
+          rgba(15, 23, 42, 0.98),
+          rgba(30, 64, 175, 0.95));
+    }
+
+    .card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .card-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-strong);
+    }
+
+    .card-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--text-muted);
+    }
+
+    .card.selected .card-tag {
+      background: rgba(37, 99, 235, 0.12);
+      border-color: rgba(129, 140, 248, 0.9);
+      color: #bfdbfe;
+    }
+
+    .card-body {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      min-height: 42px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+
+    .card-index {
+      font-size: 12px;
+      color: rgba(148, 163, 184, 0.9);
+    }
+
+    .card-selected-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.18);
+      color: #bbf7d0;
+      border: 1px solid rgba(34, 197, 94, 0.8);
+    }
+
+    .card.selected .card-selected-badge {
+      display: inline-flex;
+    }
+
+    .dot-icon {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: radial-gradient(circle at left,
+          rgba(37, 99, 235, 0.26),
+          transparent 55%)
+        ,
+        linear-gradient(90deg,
+          rgba(15, 23, 42, 0.96),
+          rgba(15, 23, 42, 0.96));
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .status-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .status-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-indicator {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 5px var(--accent-soft);
+    }
+
+    .status-text-strong {
+      color: var(--text-strong);
+      font-weight: 500;
+    }
+
+    .status-text-muted {
+      color: var(--text-muted);
+    }
+
+    .status-selected-label {
+      color: #bfdbfe;
+      font-size: 13px;
+    }
+
+    .status-selected-name {
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .footer-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .footer-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .hint kbd {
+      font-family: inherit;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+    }
+
+    .primary-button {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #f9fafb;
+      box-shadow: 0 14px 30px rgba(37, 99, 235, 0.55);
+      transition:
+        transform 140ms ease-out,
+        box-shadow 140ms ease-out,
+        opacity 140ms ease-out,
+        filter 140ms ease-out;
+      white-space: nowrap;
+    }
+
+    .primary-button[disabled] {
+      opacity: 0.5;
+      cursor: default;
+      box-shadow: none;
+      filter: grayscale(0.4);
+    }
+
+    .primary-button:not([disabled]):hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 40px rgba(37, 99, 235, 0.7);
+    }
+
+    .primary-button:not([disabled]):active {
+      transform: translateY(0) scale(0.99);
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.65);
+    }
+
+    .primary-button-icon {
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="카드 선택 데모 인터페이스">
+    <header class="header">
+      <div class="title-row">
+        <h1 class="title">카드 선택 UI 데모</h1>
+        <div class="pill">
+          <span class="pill-dot"></span>
+          <span>GitHub Pages용 샘플</span>
+        </div>
+      </div>
+      <p class="subtitle">
+        세 개의 카드 중 하나를 선택하는 간단한 인터랙션입니다. 선택된 카드는 시각적으로 강조됩니다.
+      </p>
+    </header>
+
+    <section class="cards" aria-label="카드 목록">
+      <button class="card" data-card-id="alpha" type="button">
+        <div class="card-label-row">
+          <div class="card-title">카드 A</div>
+          <div class="card-tag">기본 옵션</div>
+        </div>
+        <p class="card-body">
+          가장 무난한 기본 설정을 의미하는 카드입니다. 튜토리얼이나 입문 난이도 등에 연결할 수 있습니다.
+        </p>
+        <div class="card-footer">
+          <span class="card-index">#1</span>
+          <span class="card-selected-badge">
+            <span class="dot-icon"></span>
+            선택됨
+          </span>
+        </div>
+      </button>
+
+      <button class="card" data-card-id="beta" type="button">
+        <div class="card-label-row">
+          <div class="card-title">카드 B</div>
+          <div class="card-tag">추천</div>
+        </div>
+        <p class="card-body">
+          조금 더 도전적인 선택지입니다. 난이도나 보상을 살짝 올린 “표준” 프리셋 정도로 사용할 수 있습니다.
+        </p>
+        <div class="card-footer">
+          <span class="card-index">#2</span>
+          <span class="card-selected-badge">
+            <span class="dot-icon"></span>
+            선택됨
+          </span>
+        </div>
+      </button>
+
+      <button class="card" data-card-id="gamma" type="button">
+        <div class="card-label-row">
+          <div class="card-title">카드 C</div>
+          <div class="card-tag">고급 옵션</div>
+        </div>
+        <p class="card-body">
+          실험적인 설정이나 하드 난이도에 매핑할 수 있는 슬롯입니다. 내부 테스트용으로 써도 좋습니다.
+        </p>
+        <div class="card-footer">
+          <span class="card-index">#3</span>
+          <span class="card-selected-badge">
+            <span class="dot-icon"></span>
+            선택됨
+          </span>
+        </div>
+      </button>
+    </section>
+
+    <section class="status-bar" aria-live="polite">
+      <div class="status-main">
+        <span class="status-indicator"></span>
+        <div>
+          <div class="status-text-strong">선택 상태</div>
+          <div class="status-text-muted" id="status-text">
+            아직 선택된 카드가 없습니다. 카드 중 하나를 클릭해보세요.
+          </div>
+        </div>
+      </div>
+      <div class="status-selected-label" id="status-selected-label">
+        –
+      </div>
+    </section>
+
+    <div class="footer-row">
+      <p class="hint">
+        데모용이므로 현재는 단순히 선택 상태만 표시합니다.
+        <br />
+        실제 게임에서는 여기서 선택 결과를 서버로 보내거나, 다음 씬/화면으로 전환하면 됩니다.
+        <br />
+        <span style="opacity:0.85;">
+          키보드 조작: <kbd>Tab</kbd> 으로 카드 포커스 이동, <kbd>Enter</kbd> 또는 <kbd>Space</kbd>로 선택
+        </span>
+      </p>
+      <button class="primary-button" id="confirm-button" type="button" disabled>
+        <span class="primary-button-icon">▶</span>
+        <span>선택 확정 (콘솔 로그)</span>
+      </button>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const cards = Array.from(document.querySelectorAll(".card"));
+      const statusText = document.getElementById("status-text");
+      const statusSelectedLabel = document.getElementById("status-selected-label");
+      const confirmButton = document.getElementById("confirm-button");
+
+      /** 선택된 카드 id 및 레퍼런스 */
+      let selectedCardId = null;
+      let selectedCardElement = null;
+
+      function getCardTitle(cardEl) {
+        const titleEl = cardEl.querySelector(".card-title");
+        return titleEl ? titleEl.textContent.trim() : "";
+      }
+
+      /**
+       * 카드 선택 처리
+       * @param {HTMLButtonElement} cardEl
+       */
+      function selectCard(cardEl) {
+        if (!cardEl) return;
+
+        // 기존 선택 해제
+        cards.forEach((c) => c.classList.remove("selected"));
+
+        // 신규 선택
+        cardEl.classList.add("selected");
+        selectedCardId = cardEl.getAttribute("data-card-id");
+        selectedCardElement = cardEl;
+
+        const title = getCardTitle(cardEl);
+
+        statusText.textContent = `"${title}" 카드가 선택되었습니다.`;
+        statusSelectedLabel.innerHTML =
+          '현재 선택: <span class="status-selected-name">' +
+          title +
+          "</span>";
+        confirmButton.disabled = false;
+      }
+
+      // 카드 클릭/키보드 이벤트 등록
+      cards.forEach((card) => {
+        card.addEventListener("click", () => selectCard(card));
+        card.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectCard(card);
+          }
+        });
+      });
+
+      // 확인 버튼: 현재는 콘솔 로그만
+      confirmButton.addEventListener("click", () => {
+        if (!selectedCardElement || !selectedCardId) return;
+
+        const title = getCardTitle(selectedCardElement);
+        console.log("[선택 확정]", {
+          id: selectedCardId,
+          title,
+          timestamp: new Date().toISOString(),
+        });
+
+        // 실제 게임 로직에서는 여기서 다음 화면으로 넘어가거나
+        // 서버에 선택 결과를 전송하면 됩니다.
+        confirmButton.blur();
+      });
+    })();
+  </script>
+</body>
+</html>
